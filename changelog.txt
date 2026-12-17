@@ -1,5 +1,31 @@
 17.12.2026
 
+Улучшена проверка редиректов при тестировании прокси в TestProxyWithAiStudio
+
+Заголовок Location теперь запрашивается только для ответов со статусом 300-399 на Google-хостах, без лишней проверки при ответах 2xx.
+При отсутствии заголовка (ERROR_WINHTTP_HEADER_NOT_FOUND) запрос считается успешным, а при других ошибках чтения (например, нехватке буфера) исключены ложные срабатывания.
+Слишком широкая проверка по подстроке "available" заменена на точные маркеры региональных ограничений:
+"available-regions", "available_regions", "not-available", "not_available", "unavailable", "region-not-supported", "region_not_supported", "unsupported-country", "unsupported_country".
+
+Предыдущий вариант:
+if (statusCode >= 200 && statusCode < 400) {
+                    if (isGoogleHost) {
+                        wchar_t locationHeader[2048] = {};
+                        DWORD locSize = sizeof(locationHeader);
+                        WinHttpQueryHeaders(hRequest, WINHTTP_QUERY_LOCATION, NULL, locationHeader, &locSize, WINHTTP_NO_HEADER_INDEX);
+						CharLowerW(locationHeader);
+                        if (wcsstr(locationHeader, L"available") == NULL &&
+							wcsstr(locationHeader, L"available-regions") == NULL &&
+							wcsstr(locationHeader, L"available_regions") == NULL) {
+							bSuccess = TRUE;
+						}
+                    } else {
+                        bSuccess = TRUE;
+                    }
+                }
+
+-
+
 Мессенджер (Ctrl + Alt + M)
 
 В окне просмотра подгруженных картинок добавлено перелистывание колесом мыши (помимо стрелок влево и вправо).
